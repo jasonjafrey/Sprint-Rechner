@@ -1,0 +1,1543 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sprint-Rechner v0.5</title>
+    <style>
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 540px;
+        margin: 32px auto 48px;
+        padding: 0 16px;
+        background: #111827;
+        color: #f9fafb;
+      }
+      h1 {
+        margin-bottom: 6px;
+      }
+      h2 {
+        margin: 0;
+        font-size: 1.05rem;
+      }
+      .hinweis {
+        margin-top: 0;
+        margin-bottom: 14px;
+        color: #9ca3af;
+        font-size: 0.9rem;
+      }
+      .tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        padding: 4px;
+        margin-bottom: 18px;
+        border-radius: 10px;
+        background: #1f2937;
+        border: 1px solid #374151;
+      }
+      .tab-btn {
+        padding: 10px 8px;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: #9ca3af;
+        font-size: 0.92rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .tab-btn.active {
+        background: #3b82f6;
+        color: #ffffff;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 10px;
+      }
+      .row label {
+        font-size: 0.95rem;
+        min-width: 112px;
+      }
+      input {
+        width: 100%;
+        flex: 1;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid #374151;
+        background: #1f2937;
+        color: #f9fafb;
+        font-size: 1rem;
+      }
+      .custom-section {
+        margin-top: 14px;
+      }
+      .custom-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 8px;
+        margin-top: 8px;
+        align-items: center;
+      }
+      .add-row-btn {
+        margin-top: 10px;
+        padding: 8px 12px;
+        border: 1px dashed #4b5563;
+        border-radius: 8px;
+        background: transparent;
+        color: #93c5fd;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+      }
+      .remove-row {
+        width: 38px;
+        height: 40px;
+        padding: 0;
+        border: 1px solid #4b5563;
+        border-radius: 8px;
+        background: #1f2937;
+        color: #fca5a5;
+        font-size: 1.2rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .quick-chips {
+        display: flex;
+        gap: 6px;
+        margin: 8px 0 0 124px;
+      }
+      .chip {
+        padding: 5px 10px;
+        border: 1px solid #374151;
+        border-radius: 999px;
+        background: #1f2937;
+        color: #d1d5db;
+        font-size: 0.82rem;
+        cursor: pointer;
+      }
+      .extra-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid #374151;
+      }
+      .extra-field {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 4px;
+      }
+      .extra-field label {
+        font-size: 0.85rem;
+        color: #d1d5db;
+      }
+      .buttons {
+        display: flex;
+        gap: 8px;
+        margin-top: 18px;
+      }
+      .buttons button {
+        padding: 12px 10px;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      button[type="submit"] {
+        flex: 1.6;
+        background: #3b82f6;
+        color: #ffffff;
+      }
+      .btn-secondary {
+        flex: 1;
+        background: #374151;
+        color: #f9fafb;
+      }
+      .btn-outline {
+        flex: 0.9;
+        background: transparent;
+        border: 1px solid #4b5563 !important;
+        color: #d1d5db;
+      }
+      #ergebnis {
+        margin-top: 22px;
+        padding: 14px;
+        border-radius: 10px;
+        background: #1f2937;
+      }
+      .warn-box {
+        margin-bottom: 14px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: rgba(120, 53, 15, 0.35);
+        border: 1px solid #b45309;
+        color: #fde68a;
+        font-size: 0.85rem;
+      }
+      .warn-box p {
+        margin: 0;
+      }
+      .warn-box p + p {
+        margin-top: 6px;
+      }
+      .pb-box {
+        margin: 12px 0;
+        padding: 9px 11px;
+        border-radius: 8px;
+        font-size: 0.86rem;
+        background: #111827;
+        border: 1px solid #374151;
+        color: #d1d5db;
+      }
+      .pb-box.new-pb {
+        background: rgba(6, 78, 59, 0.35);
+        border-color: #059669;
+        color: #6ee7b7;
+      }
+      .summary {
+        margin: 0 0 8px;
+        font-size: 0.94rem;
+        color: #f3f4f6;
+        font-variant-numeric: tabular-nums;
+      }
+      .summary-sub {
+        margin: 0 0 12px;
+        font-size: 0.86rem;
+        color: #9ca3af;
+        font-variant-numeric: tabular-nums;
+      }
+      .fly-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .stat-card {
+        padding: 10px 8px;
+        border-radius: 8px;
+        background: #111827;
+        border: 1px solid #374151;
+        text-align: center;
+      }
+      .stat-value {
+        display: block;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #f9fafb;
+        font-variant-numeric: tabular-nums;
+      }
+      .stat-label {
+        display: block;
+        margin-top: 2px;
+        font-size: 0.76rem;
+        color: #9ca3af;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+      }
+      th, td {
+        padding: 7px 6px;
+        text-align: right;
+        border-bottom: 1px solid #374151;
+      }
+      td {
+        font-variant-numeric: tabular-nums;
+      }
+      th:first-child, td:first-child {
+        text-align: left;
+      }
+      th {
+        color: #9ca3af;
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+      tr.fastest td {
+        color: #4ade80;
+        font-weight: 600;
+      }
+      .footnote {
+        margin: 8px 0 0;
+        font-size: 0.8rem;
+        color: #9ca3af;
+      }
+      .bars {
+        margin-top: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .bar-row {
+        display: grid;
+        grid-template-columns: 88px 1fr 72px;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+      }
+      .bar-track {
+        height: 10px;
+        background: #111827;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%;
+        background: #3b82f6;
+        border-radius: 999px;
+      }
+      .bar-fill.fastest-bar {
+        background: #22c55e;
+      }
+      .bar-val {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .wind-card {
+        margin-top: 16px;
+        padding: 12px;
+        border-radius: 8px;
+        background: #111827;
+        border: 1px solid #374151;
+      }
+      .wind-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+        font-size: 0.85rem;
+        color: #d1d5db;
+        flex-wrap: wrap;
+      }
+      .wind-badge {
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+      .wind-badge.legal {
+        background: #064e3b;
+        color: #6ee7b7;
+      }
+      .wind-badge.illegal {
+        background: #78350f;
+        color: #fcd34d;
+      }
+      .wind-value {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+      }
+      .wind-note {
+        margin: 6px 0 0;
+        font-size: 0.8rem;
+        color: #9ca3af;
+      }
+      .save-box {
+        display: flex;
+        gap: 8px;
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid #374151;
+        flex-wrap: wrap;
+      }
+      .save-box input {
+        flex: 1 1 200px;
+        background: #111827;
+        font-size: 0.9rem;
+        padding: 9px 10px;
+      }
+      .save-btn {
+        flex: 0 0 auto;
+        padding: 9px 14px;
+        border: none;
+        border-radius: 8px;
+        background: #059669;
+        color: #ffffff;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .save-btn:disabled {
+        background: #374151;
+        color: #9ca3af;
+        cursor: default;
+      }
+      .save-status {
+        width: 100%;
+        margin: 2px 0 0;
+        font-size: 0.8rem;
+        color: #fde68a;
+      }
+      .fehler {
+        margin: 0;
+        color: #f87171;
+      }
+      .history-section {
+        margin-top: 28px;
+        padding-top: 18px;
+        border-top: 1px solid #374151;
+      }
+      .history-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .history-note {
+        margin: 4px 0 12px;
+        font-size: 0.8rem;
+        color: #9ca3af;
+      }
+      .clear-all-btn {
+        padding: 6px 10px;
+        border: 1px solid #4b5563;
+        border-radius: 6px;
+        background: transparent;
+        color: #fca5a5;
+        font-size: 0.8rem;
+        cursor: pointer;
+      }
+      .history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .history-empty {
+        margin: 0;
+        padding: 12px;
+        border-radius: 8px;
+        background: #1f2937;
+        color: #9ca3af;
+        font-size: 0.88rem;
+      }
+      .history-item {
+        padding: 12px;
+        border-radius: 10px;
+        background: #1f2937;
+        border: 1px solid #374151;
+      }
+      .history-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+      }
+      .badges {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .type-badge {
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 600;
+      }
+      .type-badge.splits {
+        background: rgba(59, 130, 246, 0.2);
+        color: #93c5fd;
+      }
+      .type-badge.flying {
+        background: rgba(168, 85, 247, 0.2);
+        color: #d8b4fe;
+      }
+      .pb-badge {
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: #064e3b;
+        color: #6ee7b7;
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
+      .history-date {
+        font-size: 0.78rem;
+        color: #9ca3af;
+        font-variant-numeric: tabular-nums;
+      }
+      .history-main {
+        margin: 0;
+        font-size: 0.96rem;
+        font-weight: 600;
+        color: #f9fafb;
+        font-variant-numeric: tabular-nums;
+      }
+      .history-meta {
+        margin: 4px 0 0;
+        font-size: 0.82rem;
+        color: #9ca3af;
+        font-variant-numeric: tabular-nums;
+      }
+      .history-note-text {
+        margin: 5px 0 0;
+        font-size: 0.83rem;
+        color: #d1d5db;
+      }
+      .history-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .history-actions button {
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn-load {
+        border: 1px solid #3b82f6;
+        background: rgba(59, 130, 246, 0.15);
+        color: #93c5fd;
+      }
+      .btn-del {
+        border: 1px solid #4b5563;
+        background: transparent;
+        color: #fca5a5;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Sprint-Rechner</h1>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" id="tab-splits" role="tab" aria-selected="true">
+        Standstart / Splits
+      </button>
+      <button type="button" class="tab-btn" id="tab-flying" role="tab" aria-selected="false">
+        Flying Sprint
+      </button>
+    </div>
+
+    <section id="panel-splits">
+      <p class="hinweis">Gesamtzeiten (in s) eintragen. Unbenutzte Felder leer lassen oder eigene Marken ergänzen.</p>
+
+      <form id="split-form" novalidate>
+        <div class="row">
+          <label for="t10">10 m</label>
+          <input id="t10" type="number" inputmode="decimal" step="0.001" placeholder="z. B. 1.88" />
+        </div>
+        <div class="row">
+          <label for="t20">20 m</label>
+          <input id="t20" type="number" inputmode="decimal" step="0.001" placeholder="z. B. 3.02" />
+        </div>
+        <div class="row">
+          <label for="t30">30 m</label>
+          <input id="t30" type="number" inputmode="decimal" step="0.001" placeholder="z. B. 4.12" />
+        </div>
+        <div class="row">
+          <label for="t60">60 m</label>
+          <input id="t60" type="number" inputmode="decimal" step="0.001" placeholder="z. B. 7.22" />
+        </div>
+        <div class="row">
+          <label for="t100">100 m</label>
+          <input id="t100" type="number" inputmode="decimal" step="0.001" placeholder="z. B. 11.42" />
+        </div>
+
+        <div class="custom-section">
+          <div id="custom-rows"></div>
+          <button type="button" class="add-row-btn" id="add-custom">+ Eigene Marke (z. B. 40 m, 50 m, 150 m)</button>
+        </div>
+
+        <div class="extra-grid">
+          <div class="extra-field">
+            <label for="wind">Wind (m/s, + Rücken / - Gegen)</label>
+            <input id="wind" type="number" inputmode="decimal" step="0.1" placeholder="z. B. 1.8 / -1.2" />
+          </div>
+          <div class="extra-field">
+            <label for="reaktion">Reaktionszeit (s, optional)</label>
+            <input id="reaktion" type="number" inputmode="decimal" step="0.001" placeholder="z. B. 0.143" />
+          </div>
+        </div>
+
+        <div class="buttons">
+          <button type="submit">Berechnen</button>
+          <button type="button" class="btn-secondary" id="beispiel-splits">Beispiel</button>
+          <button type="button" class="btn-outline" id="leeren-splits">Leeren</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="panel-flying" hidden>
+      <p class="hinweis">Für fliegende Sprints mit Anlauf (z. B. 30 m Anlauf + 20 m Messstrecke).</p>
+
+      <form id="flying-form" novalidate>
+        <div class="row">
+          <label for="fly-anlauf">Anlauf (m, opt.)</label>
+          <input id="fly-anlauf" type="number" inputmode="decimal" step="1" placeholder="z. B. 30" />
+        </div>
+        <div class="row">
+          <label for="fly-distanz">Messstrecke (m)</label>
+          <input id="fly-distanz" type="number" inputmode="decimal" step="0.1" placeholder="z. B. 20" />
+        </div>
+        <div class="quick-chips">
+          <button type="button" class="chip" data-fly-dist="10">10 m</button>
+          <button type="button" class="chip" data-fly-dist="20">20 m</button>
+          <button type="button" class="chip" data-fly-dist="30">30 m</button>
+        </div>
+        <div class="row">
+          <label for="fly-zeit">Zeit (s)</label>
+          <input id="fly-zeit" type="number" inputmode="decimal" step="0.001" placeholder="z. B. 2.05" />
+        </div>
+        <div class="row">
+          <label for="fly-wind">Wind (m/s, opt.)</label>
+          <input id="fly-wind" type="number" inputmode="decimal" step="0.1" placeholder="z. B. 0.5 / -1.0" />
+        </div>
+
+        <div class="buttons">
+          <button type="submit">Berechnen</button>
+          <button type="button" class="btn-secondary" id="beispiel-flying">Beispiel</button>
+          <button type="button" class="btn-outline" id="leeren-flying">Leeren</button>
+        </div>
+      </form>
+    </section>
+
+    <div id="ergebnis" hidden></div>
+
+    <section class="history-section">
+      <div class="history-header">
+        <h2 id="history-title">Gespeicherte Läufe (0)</h2>
+        <button type="button" class="clear-all-btn" id="clear-history" hidden>Alle löschen</button>
+      </div>
+      <p class="history-note">Nur lokal in diesem Browser gespeichert (kein Konto, kein Cloud-Sync).</p>
+      <div class="history-list" id="history-list"></div>
+    </section>
+
+    <script>
+      const STORAGE_KEY = "sprint-rechner-verlauf-v1";
+      const marken = [
+        { distanz: 10, id: "t10" },
+        { distanz: 20, id: "t20" },
+        { distanz: 30, id: "t30" },
+        { distanz: 60, id: "t60" },
+        { distanz: 100, id: "t100" },
+      ];
+
+      const tabSplits = document.getElementById("tab-splits");
+      const tabFlying = document.getElementById("tab-flying");
+      const panelSplits = document.getElementById("panel-splits");
+      const panelFlying = document.getElementById("panel-flying");
+
+      const splitForm = document.getElementById("split-form");
+      const customRowsContainer = document.getElementById("custom-rows");
+      const addCustomBtn = document.getElementById("add-custom");
+      const beispielSplitsBtn = document.getElementById("beispiel-splits");
+      const leerenSplitsBtn = document.getElementById("leeren-splits");
+
+      const flyingForm = document.getElementById("flying-form");
+      const beispielFlyingBtn = document.getElementById("beispiel-flying");
+      const leerenFlyingBtn = document.getElementById("leeren-flying");
+
+      const ergebnisBox = document.getElementById("ergebnis");
+      const historyTitle = document.getElementById("history-title");
+      const historyList = document.getElementById("history-list");
+      const clearHistoryBtn = document.getElementById("clear-history");
+
+      let verlauf = ladeVerlauf();
+      rendereVerlauf();
+
+      tabSplits.addEventListener("click", () => setzeTab("splits", true));
+      tabFlying.addEventListener("click", () => setzeTab("flying", true));
+
+      function setzeTab(modus, ergebnisVerstecken) {
+        const istSplits = modus === "splits";
+        tabSplits.classList.toggle("active", istSplits);
+        tabSplits.setAttribute("aria-selected", String(istSplits));
+        tabFlying.classList.toggle("active", !istSplits);
+        tabFlying.setAttribute("aria-selected", String(!istSplits));
+        panelSplits.hidden = !istSplits;
+        panelFlying.hidden = istSplits;
+        if (ergebnisVerstecken) {
+          ergebnisBox.hidden = true;
+          ergebnisBox.replaceChildren();
+        }
+      }
+
+      addCustomBtn.addEventListener("click", () => fuegeEigeneMarkeHinzu());
+
+      function fuegeEigeneMarkeHinzu(distanzWert = "", zeitWert = "") {
+        const row = document.createElement("div");
+        row.className = "custom-row";
+
+        const distInput = document.createElement("input");
+        distInput.type = "number";
+        distInput.inputMode = "decimal";
+        distInput.step = "0.1";
+        distInput.placeholder = "Distanz (m)";
+        distInput.setAttribute("aria-label", "Eigene Distanz in Metern");
+        distInput.value = distanzWert;
+
+        const zeitInput = document.createElement("input");
+        zeitInput.type = "number";
+        zeitInput.inputMode = "decimal";
+        zeitInput.step = "0.001";
+        zeitInput.placeholder = "Zeit (s)";
+        zeitInput.setAttribute("aria-label", "Zeit in Sekunden");
+        zeitInput.value = zeitWert;
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "remove-row";
+        removeBtn.textContent = "×";
+        removeBtn.setAttribute("aria-label", "Eigene Marke entfernen");
+        removeBtn.addEventListener("click", () => row.remove());
+
+        row.append(distInput, zeitInput, removeBtn);
+        customRowsContainer.appendChild(row);
+      }
+
+      document.querySelectorAll("[data-fly-dist]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("fly-distanz").value = btn.dataset.flyDist;
+        });
+      });
+
+      beispielSplitsBtn.addEventListener("click", () => {
+        customRowsContainer.replaceChildren();
+        const beispiel = {
+          t10: "1.88",
+          t20: "3.02",
+          t30: "4.12",
+          t60: "7.22",
+          t100: "11.42",
+          wind: "1.8",
+          reaktion: "0.143",
+        };
+        for (const [id, wert] of Object.entries(beispiel)) {
+          document.getElementById(id).value = wert;
+        }
+        splitForm.requestSubmit();
+      });
+
+      leerenSplitsBtn.addEventListener("click", () => {
+        splitForm.reset();
+        customRowsContainer.replaceChildren();
+        ergebnisBox.hidden = true;
+        ergebnisBox.replaceChildren();
+      });
+
+      beispielFlyingBtn.addEventListener("click", () => {
+        document.getElementById("fly-anlauf").value = "30";
+        document.getElementById("fly-distanz").value = "20";
+        document.getElementById("fly-zeit").value = "2.05";
+        document.getElementById("fly-wind").value = "0.0";
+        flyingForm.requestSubmit();
+      });
+
+      leerenFlyingBtn.addEventListener("click", () => {
+        flyingForm.reset();
+        ergebnisBox.hidden = true;
+        ergebnisBox.replaceChildren();
+      });
+
+      clearHistoryBtn.addEventListener("click", () => {
+        if (confirm("Wirklich alle gespeicherten Läufe löschen?")) {
+          verlauf = [];
+          speichereVerlauf();
+          rendereVerlauf();
+        }
+      });
+
+      splitForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        ergebnisBox.hidden = false;
+        ergebnisBox.replaceChildren();
+
+        const messpunkte = [];
+        for (const m of marken) {
+          const ergebnis = leseOptionaleZahl(document.getElementById(m.id), `${m.distanz} m`);
+          if (ergebnis.fehler) {
+            zeigeFehler(ergebnis.fehler);
+            return;
+          }
+          if (ergebnis.wert === null) continue;
+          if (ergebnis.wert <= 0) {
+            zeigeFehler(`Bitte gib bei ${m.distanz} m eine positive Zahl ein.`);
+            return;
+          }
+          messpunkte.push({
+            distanz: m.distanz,
+            zeit: ergebnis.wert,
+            stellen: ergebnis.stellen,
+          });
+        }
+
+        const customRows = customRowsContainer.querySelectorAll(".custom-row");
+        for (const row of customRows) {
+          const [distInput, zeitInput] = row.querySelectorAll("input");
+          const dRes = leseOptionaleZahl(distInput, "eigener Distanz");
+          if (dRes.fehler) {
+            zeigeFehler(dRes.fehler);
+            return;
+          }
+          const zRes = leseOptionaleZahl(zeitInput, "eigener Zeit");
+          if (zRes.fehler) {
+            zeigeFehler(zRes.fehler);
+            return;
+          }
+          if (dRes.wert === null && zRes.wert === null) continue;
+          if (dRes.wert === null) {
+            zeigeFehler("Bitte gib bei deiner eigenen Marke auch die Distanz in Metern ein.");
+            return;
+          }
+          if (zRes.wert === null) {
+            zeigeFehler(`Bitte gib bei deiner eigenen Marke (${formatDistanz(dRes.wert)} m) auch eine Zeit ein.`);
+            return;
+          }
+          if (dRes.wert <= 0 || dRes.wert > 1000) {
+            zeigeFehler("Eigene Distanzen müssen zwischen 0 und 1000 m liegen.");
+            return;
+          }
+          if (zRes.wert <= 0) {
+            zeigeFehler(`Bitte gib bei ${formatDistanz(dRes.wert)} m eine positive Zeit ein.`);
+            return;
+          }
+          if (messpunkte.some((p) => Math.abs(p.distanz - dRes.wert) < 0.001)) {
+            zeigeFehler(`Die Distanz ${formatDistanz(dRes.wert)} m wurde doppelt eingetragen.`);
+            return;
+          }
+          messpunkte.push({
+            distanz: dRes.wert,
+            zeit: zRes.wert,
+            stellen: zRes.stellen,
+          });
+        }
+
+        if (messpunkte.length === 0) {
+          zeigeFehler("Bitte gib mindestens eine Zwischenzeit ein.");
+          return;
+        }
+
+        messpunkte.sort((a, b) => a.distanz - b.distanz);
+
+        const windInput = leseOptionaleZahl(document.getElementById("wind"), "Wind");
+        if (windInput.fehler) {
+          zeigeFehler(windInput.fehler);
+          return;
+        }
+        const wind = windInput.wert;
+        if (wind !== null && (wind < -6 || wind > 6)) {
+          zeigeFehler("Die Wind-Näherung gilt nur zwischen -6.0 und +6.0 m/s.");
+          return;
+        }
+
+        const rtInput = leseOptionaleZahl(document.getElementById("reaktion"), "Reaktionszeit");
+        if (rtInput.fehler) {
+          zeigeFehler(rtInput.fehler);
+          return;
+        }
+        const reaktion = rtInput.wert;
+        if (reaktion !== null && reaktion < 0) {
+          zeigeFehler("Die Reaktionszeit darf nicht negativ sein.");
+          return;
+        }
+        if (reaktion !== null && reaktion >= messpunkte[0].zeit) {
+          zeigeFehler(
+            `Die Reaktionszeit (${reaktion.toFixed(3)} s) muss kleiner sein als die erste Marke (${messpunkte[0].zeit.toFixed(messpunkte[0].stellen)} s).`
+          );
+          return;
+        }
+
+        const hatReaktion = reaktion !== null && reaktion > 0;
+        const warnungen = [];
+
+        if (hatReaktion && reaktion < 0.1) {
+          warnungen.push(
+            `Hinweis: Reaktionszeit ${reaktion.toFixed(3)} s liegt unter 0.100 s (Fehlstart-Bereich laut Regelwerk).`
+          );
+        } else if (hatReaktion && reaktion > 0.5) {
+          warnungen.push(
+            `Hinweis: Reaktionszeit ${reaktion.toFixed(3)} s ist ungewöhnlich hoch (> 0.500 s) – prüf bitte auf Tippfehler.`
+          );
+        }
+
+        const splits = [];
+        let vorherDistanz = 0;
+        let vorherZeit = hatReaktion ? reaktion : 0;
+        let vorherStellen = 2;
+
+        for (let i = 0; i < messpunkte.length; i++) {
+          const p = messpunkte[i];
+          if (p.zeit <= vorherZeit) {
+            zeigeFehler(
+              `Die Zeit bei ${formatDistanz(p.distanz)} m (${p.zeit.toFixed(p.stellen)} s) muss größer sein als bei ${formatDistanz(vorherDistanz)} m (${vorherZeit.toFixed(vorherStellen)} s).`
+            );
+            return;
+          }
+
+          const strecke = p.distanz - vorherDistanz;
+          const abschnittZeit = p.zeit - vorherZeit;
+          const ms = strecke / abschnittZeit;
+          const kmh = ms * 3.6;
+          const label = i === 0 && hatReaktion
+            ? `0–${formatDistanz(p.distanz)} m*`
+            : `${formatDistanz(vorherDistanz)}–${formatDistanz(p.distanz)} m`;
+
+          if (ms > 12.5) {
+            zeigeFehler(`${label} wären ${ms.toFixed(1)} m/s. Bitte prüf die Zeiten.`);
+            return;
+          }
+
+          if (vorherDistanz === 0 && Math.abs(p.distanz - 10) < 0.001 && ms > 7.5) {
+            const zusatz = hatReaktion ? " und die Reaktionszeit" : "";
+            warnungen.push(
+              `Hinweis: Ungewöhnlich schneller Start-Abschnitt (${label}: ${abschnittZeit.toFixed(2)} s bzw. ${ms.toFixed(2)} m/s) – bitte prüf die 10-m-Zeit${zusatz}.`
+            );
+          }
+
+          splits.push({ label, zeit: abschnittZeit, ms, kmh });
+          vorherDistanz = p.distanz;
+          vorherZeit = p.zeit;
+          vorherStellen = p.stellen;
+        }
+
+        zeigeWarnungen(warnungen);
+
+        const letzter = messpunkte[messpunkte.length - 1];
+        const gesamtMs = letzter.distanz / letzter.zeit;
+        const maxMs = Math.max(...splits.map((s) => s.ms));
+        const topSplit = splits.find((s) => s.ms === maxMs);
+
+        const zusammenfassung = document.createElement("p");
+        zusammenfassung.className = "summary";
+        zusammenfassung.textContent =
+          `Gesamt 0–${formatDistanz(letzter.distanz)} m: ${letzter.zeit.toFixed(letzter.stellen)} s · Schnitt ${gesamtMs.toFixed(2)} m/s (${(gesamtMs * 3.6).toFixed(2)} km/h)`;
+        ergebnisBox.appendChild(zusammenfassung);
+
+        if (hatReaktion) {
+          const nettoZeit = letzter.zeit - reaktion;
+          const nettoMs = letzter.distanz / nettoZeit;
+          const nettoStellen = rtInput.stellen >= 3 || letzter.stellen >= 3 ? 3 : 2;
+          const sub = document.createElement("p");
+          sub.className = "summary-sub";
+          sub.textContent =
+            `Netto-Laufzeit (ohne ${reaktion.toFixed(3)} s RT): ${nettoZeit.toFixed(nettoStellen)} s · Schnitt ${nettoMs.toFixed(2)} m/s (${(nettoMs * 3.6).toFixed(2)} km/h)`;
+          ergebnisBox.appendChild(sub);
+        }
+
+        const pbBest = holeBesteSplitsZeit(letzter.distanz);
+        zeigePbVergleich(
+          `0–${formatDistanz(letzter.distanz)} m`,
+          letzter.zeit,
+          letzter.stellen,
+          pbBest
+        );
+
+        const table = document.createElement("table");
+        const thead = document.createElement("thead");
+        const kopf = document.createElement("tr");
+        for (const titel of ["Abschnitt", "Split", "m/s", "km/h"]) {
+          const th = document.createElement("th");
+          th.textContent = titel;
+          kopf.appendChild(th);
+        }
+        thead.appendChild(kopf);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        for (const s of splits) {
+          const tr = document.createElement("tr");
+          if (s.ms === maxMs && splits.length > 1) tr.className = "fastest";
+          for (const wert of [s.label, `${s.zeit.toFixed(2)} s`, s.ms.toFixed(2), s.kmh.toFixed(2)]) {
+            const td = document.createElement("td");
+            td.textContent = wert;
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+        ergebnisBox.appendChild(table);
+
+        if (hatReaktion) {
+          const note = document.createElement("p");
+          note.className = "footnote";
+          note.textContent = "* Erster Abschnitt ohne Reaktionszeit (reine Bewegungszeit).";
+          ergebnisBox.appendChild(note);
+        }
+
+        const balkenContainer = document.createElement("div");
+        balkenContainer.className = "bars";
+        for (const s of splits) {
+          const zeile = document.createElement("div");
+          zeile.className = "bar-row";
+
+          const name = document.createElement("span");
+          name.textContent = s.label;
+
+          const track = document.createElement("div");
+          track.className = "bar-track";
+
+          const fill = document.createElement("div");
+          fill.className = s.ms === maxMs && splits.length > 1 ? "bar-fill fastest-bar" : "bar-fill";
+          fill.style.width = `${(s.ms / maxMs) * 100}%`;
+
+          const wert = document.createElement("span");
+          wert.className = "bar-val";
+          wert.textContent = `${s.ms.toFixed(2)} m/s`;
+
+          track.appendChild(fill);
+          zeile.append(name, track, wert);
+          balkenContainer.appendChild(zeile);
+        }
+        ergebnisBox.appendChild(balkenContainer);
+
+        if (wind !== null) {
+          const card = document.createElement("div");
+          card.className = "wind-card";
+
+          const punkt100 = messpunkte.find((p) => Math.abs(p.distanz - 100) < 0.001);
+          if (!punkt100) {
+            const text = document.createElement("p");
+            text.className = "wind-note";
+            text.style.margin = "0";
+            text.textContent =
+              "Hinweis: Die Windkorrektur gilt hier nur für 100 m. Trag eine 100-m-Zeit ein, um den bereinigten Wert zu sehen.";
+            card.appendChild(text);
+          } else {
+            const delta = (0.055 * wind - 0.00275 * wind * wind) * (punkt100.zeit / 10);
+            const zeitWindstill = punkt100.zeit + delta;
+
+            const header = document.createElement("div");
+            header.className = "wind-header";
+
+            const label = document.createElement("span");
+            label.textContent = `Windkorrektur (100 m bei ${formatWind(wind)} m/s)`;
+
+            const badge = document.createElement("span");
+            const zuVielWind = wind > 2.0;
+            badge.className = zuVielWind ? "wind-badge illegal" : "wind-badge legal";
+            badge.textContent = zuVielWind ? "Rückenwind > +2.0 m/s" : "Regulär (≤ +2.0 m/s)";
+
+            header.append(label, badge);
+
+            const haupt = document.createElement("p");
+            haupt.className = "wind-value";
+            haupt.textContent = `Geschätzt bei Windstille (0.0 m/s): ${zeitWindstill.toFixed(2)} s`;
+
+            const effektText =
+              Math.abs(delta) < 0.005
+                ? "Praktisch kein Windeffekt."
+                : delta > 0
+                  ? `Geschätzter Windvorteil: ca. ${delta.toFixed(2)} s.`
+                  : `Geschätzter Windnachteil: ca. ${Math.abs(delta).toFixed(2)} s.`;
+
+            const note = document.createElement("p");
+            note.className = "wind-note";
+            note.textContent =
+              `${effektText} Quadratische Luftwiderstands-Näherung auf die Gesamtzeit (keine offizielle Umrechnung).`;
+
+            card.append(header, haupt, note);
+          }
+
+          ergebnisBox.appendChild(card);
+        }
+
+        baueSpeicherLeiste("splits", {
+          messpunkte,
+          wind,
+          reaktion: hatReaktion ? reaktion : null,
+          letzteDistanz: letzter.distanz,
+          endZeit: letzter.zeit,
+          endStellen: letzter.stellen,
+          maxMs,
+          topLabel: topSplit ? topSplit.label : "",
+        });
+      });
+
+      flyingForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        ergebnisBox.hidden = false;
+        ergebnisBox.replaceChildren();
+
+        const anlaufRes = leseOptionaleZahl(document.getElementById("fly-anlauf"), "Anlauf");
+        if (anlaufRes.fehler) {
+          zeigeFehler(anlaufRes.fehler);
+          return;
+        }
+        if (anlaufRes.wert !== null && (anlaufRes.wert < 0 || anlaufRes.wert > 200)) {
+          zeigeFehler("Der Anlauf sollte zwischen 0 und 200 m liegen.");
+          return;
+        }
+
+        const distRes = leseOptionaleZahl(document.getElementById("fly-distanz"), "Messstrecke");
+        if (distRes.fehler) {
+          zeigeFehler(distRes.fehler);
+          return;
+        }
+        if (distRes.wert === null || distRes.wert <= 0 || distRes.wert > 200) {
+          zeigeFehler("Bitte gib eine gültige Messstrecke zwischen 0 und 200 m ein.");
+          return;
+        }
+
+        const zeitRes = leseOptionaleZahl(document.getElementById("fly-zeit"), "Zeit");
+        if (zeitRes.fehler) {
+          zeigeFehler(zeitRes.fehler);
+          return;
+        }
+        if (zeitRes.wert === null || zeitRes.wert <= 0) {
+          zeigeFehler("Bitte gib eine positive Zeit ein.");
+          return;
+        }
+
+        const windRes = leseOptionaleZahl(document.getElementById("fly-wind"), "Wind");
+        if (windRes.fehler) {
+          zeigeFehler(windRes.fehler);
+          return;
+        }
+        if (windRes.wert !== null && (windRes.wert < -6 || windRes.wert > 6)) {
+          zeigeFehler("Bitte gib einen realistischen Windwert zwischen -6.0 und +6.0 m/s ein.");
+          return;
+        }
+
+        const distanz = distRes.wert;
+        const zeit = zeitRes.wert;
+        const anlauf = anlaufRes.wert !== null && anlaufRes.wert > 0 ? anlaufRes.wert : null;
+        const wind = windRes.wert;
+
+        const ms = distanz / zeit;
+        const kmh = ms * 3.6;
+        const pace10 = zeit * (10 / distanz);
+
+        if (ms > 12.5) {
+          zeigeFehler(
+            `Flying ${formatDistanz(distanz)} m wären ${ms.toFixed(1)} m/s. Bitte prüf Distanz und Zeit.`
+          );
+          return;
+        }
+
+        const titel = document.createElement("p");
+        titel.className = "summary";
+        const anlaufZusatz = anlauf !== null ? ` (${formatDistanz(anlauf)} m Anlauf)` : "";
+        titel.textContent =
+          `Flying ${formatDistanz(distanz)} m${anlaufZusatz}: ${zeit.toFixed(zeitRes.stellen)} s`;
+        ergebnisBox.appendChild(titel);
+
+        const pbBest = holeBesteFlyingZeit(distanz);
+        zeigePbVergleich(
+          `Flying ${formatDistanz(distanz)} m`,
+          zeit,
+          zeitRes.stellen,
+          pbBest
+        );
+
+        const stats = document.createElement("div");
+        stats.className = "fly-stats";
+        for (const [wert, label] of [
+          [`${ms.toFixed(2)} m/s`, "Speed"],
+          [`${kmh.toFixed(2)} km/h`, "Tempo"],
+          [`${pace10.toFixed(2)} s`, "10-m-Schnitt"],
+        ]) {
+          const card = document.createElement("div");
+          card.className = "stat-card";
+          const v = document.createElement("span");
+          v.className = "stat-value";
+          v.textContent = wert;
+          const l = document.createElement("span");
+          l.className = "stat-label";
+          l.textContent = label;
+          card.append(v, l);
+          stats.appendChild(card);
+        }
+        ergebnisBox.appendChild(stats);
+
+        if (wind !== null) {
+          const card = document.createElement("div");
+          card.className = "wind-card";
+          const header = document.createElement("div");
+          header.className = "wind-header";
+          header.style.marginBottom = "0";
+
+          const label = document.createElement("span");
+          label.textContent = `Wind: ${formatWind(wind)} m/s`;
+
+          const badge = document.createElement("span");
+          const zuVielWind = wind > 2.0;
+          badge.className = zuVielWind ? "wind-badge illegal" : "wind-badge legal";
+          badge.textContent = zuVielWind ? "Rückenwind > +2.0 m/s" : "Regulär (≤ +2.0 m/s)";
+
+          header.append(label, badge);
+
+          const note = document.createElement("p");
+          note.className = "wind-note";
+          note.textContent = "Für Flying-Sprints wird keine 100-m-Windkorrektur angewendet.";
+
+          card.append(header, note);
+          ergebnisBox.appendChild(card);
+        }
+
+        baueSpeicherLeiste("flying", {
+          anlauf,
+          distanz,
+          zeit,
+          stellen: zeitRes.stellen,
+          wind,
+          ms,
+        });
+      });
+
+      function zeigeWarnungen(warnungen) {
+        if (warnungen.length === 0) return;
+        const warnBox = document.createElement("div");
+        warnBox.className = "warn-box";
+        for (const hinweis of warnungen) {
+          const p = document.createElement("p");
+          p.textContent = hinweis;
+          warnBox.appendChild(p);
+        }
+        ergebnisBox.appendChild(warnBox);
+      }
+
+      function zeigePbVergleich(label, zeit, stellen, best) {
+        if (!best) return;
+        const diff = zeit - best.zeit;
+        const pbBox = document.createElement("div");
+        const bestStellen = Math.max(stellen, best.stellen);
+        const windText = best.wind !== null ? ` bei ${formatWind(best.wind)} m/s` : "";
+
+        if (diff < -0.0005) {
+          pbBox.className = "pb-box new-pb";
+          pbBox.textContent =
+            `Neue PB über ${label}! ${Math.abs(diff).toFixed(bestStellen)} s schneller als bisher (${best.zeit.toFixed(best.stellen)} s${windText}).`;
+        } else if (Math.abs(diff) <= 0.0005) {
+          pbBox.className = "pb-box new-pb";
+          pbBox.textContent =
+            `PB über ${label} eingestellt (${best.zeit.toFixed(best.stellen)} s${windText}).`;
+        } else {
+          pbBox.className = "pb-box";
+          pbBox.textContent =
+            `PB-Vergleich ${label}: +${diff.toFixed(bestStellen)} s zur gespeicherten PB (${best.zeit.toFixed(best.stellen)} s${windText}).`;
+        }
+
+        ergebnisBox.appendChild(pbBox);
+      }
+
+      function baueSpeicherLeiste(typ, daten) {
+        const box = document.createElement("div");
+        box.className = "save-box";
+
+        const noteInput = document.createElement("input");
+        noteInput.type = "text";
+        noteInput.maxLength = 60;
+        noteInput.placeholder = "Notiz (optional, z. B. USC Training)";
+        noteInput.setAttribute("aria-label", "Optionale Notiz zum Lauf");
+
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "save-btn";
+        saveBtn.textContent = "Im Verlauf speichern";
+
+        const status = document.createElement("p");
+        status.className = "save-status";
+        status.hidden = true;
+
+        saveBtn.addEventListener("click", () => {
+          const eintrag = {
+            id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+            datum: new Date().toISOString(),
+            typ,
+            notiz: noteInput.value.trim(),
+            daten,
+          };
+          verlauf.unshift(eintrag);
+          const ok = speichereVerlauf();
+          rendereVerlauf();
+
+          saveBtn.disabled = true;
+          saveBtn.textContent = "Gespeichert ✓";
+          noteInput.disabled = true;
+
+          if (!ok) {
+            status.hidden = false;
+            status.textContent =
+              "Hinweis: Dieser Browser blockiert localStorage – der Lauf bleibt nur bis zum Neuladen sichtbar.";
+          }
+        });
+
+        box.append(noteInput, saveBtn, status);
+        ergebnisBox.appendChild(box);
+      }
+
+      function rendereVerlauf() {
+        historyTitle.textContent = `Gespeicherte Läufe (${verlauf.length})`;
+        clearHistoryBtn.hidden = verlauf.length === 0;
+        historyList.replaceChildren();
+
+        if (verlauf.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "history-empty";
+          empty.textContent =
+            "Noch keine Läufe gespeichert. Berechne einen Lauf und klicke auf „Im Verlauf speichern“.";
+          historyList.appendChild(empty);
+          return;
+        }
+
+        for (const eintrag of verlauf) {
+          const card = document.createElement("div");
+          card.className = "history-item";
+
+          const top = document.createElement("div");
+          top.className = "history-top";
+
+          const badges = document.createElement("div");
+          badges.className = "badges";
+
+          const typeBadge = document.createElement("span");
+          typeBadge.className = `type-badge ${eintrag.typ}`;
+          typeBadge.textContent = eintrag.typ === "splits" ? "Splits" : "Flying";
+          badges.appendChild(typeBadge);
+
+          const istPb = checkIstPb(eintrag);
+          if (istPb) {
+            const pbBadge = document.createElement("span");
+            pbBadge.className = "pb-badge";
+            pbBadge.textContent = "PB";
+            badges.appendChild(pbBadge);
+          }
+
+          const dateSpan = document.createElement("span");
+          dateSpan.className = "history-date";
+          dateSpan.textContent = formatDatum(eintrag.datum);
+
+          top.append(badges, dateSpan);
+
+          const main = document.createElement("p");
+          main.className = "history-main";
+
+          const meta = document.createElement("p");
+          meta.className = "history-meta";
+
+          if (eintrag.typ === "splits") {
+            const d = eintrag.daten;
+            main.textContent =
+              `0–${formatDistanz(d.letzteDistanz)} m: ${d.endZeit.toFixed(d.endStellen)} s`;
+            const teile = [`Top ${d.maxMs.toFixed(2)} m/s (${d.topLabel})`];
+            if (d.reaktion !== null) teile.push(`RT ${d.reaktion.toFixed(3)} s`);
+            if (d.wind !== null) teile.push(`Wind ${formatWind(d.wind)} m/s`);
+            meta.textContent = teile.join(" · ");
+          } else {
+            const d = eintrag.daten;
+            main.textContent =
+              `Flying ${formatDistanz(d.distanz)} m: ${d.zeit.toFixed(d.stellen)} s (${d.ms.toFixed(2)} m/s)`;
+            const teile = [`${(d.ms * 3.6).toFixed(2)} km/h`];
+            if (d.anlauf !== null) teile.push(`Anlauf ${formatDistanz(d.anlauf)} m`);
+            if (d.wind !== null) teile.push(`Wind ${formatWind(d.wind)} m/s`);
+            meta.textContent = teile.join(" · ");
+          }
+
+          card.append(top, main, meta);
+
+          if (eintrag.notiz) {
+            const note = document.createElement("p");
+            note.className = "history-note-text";
+            note.textContent = eintrag.notiz;
+            card.appendChild(note);
+          }
+
+          const actions = document.createElement("div");
+          actions.className = "history-actions";
+
+          const loadBtn = document.createElement("button");
+          loadBtn.type = "button";
+          loadBtn.className = "btn-load";
+          loadBtn.textContent = "Laden";
+          loadBtn.addEventListener("click", () => ladeEintrag(eintrag));
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-del";
+          delBtn.textContent = "Löschen";
+          delBtn.addEventListener("click", () => {
+            verlauf = verlauf.filter((item) => item.id !== eintrag.id);
+            speichereVerlauf();
+            rendereVerlauf();
+          });
+
+          actions.append(loadBtn, delBtn);
+          card.appendChild(actions);
+          historyList.appendChild(card);
+        }
+      }
+
+      function ladeEintrag(eintrag) {
+        if (eintrag.typ === "splits") {
+          setzeTab("splits", false);
+          splitForm.reset();
+          customRowsContainer.replaceChildren();
+          for (const p of eintrag.daten.messpunkte) {
+            const std = marken.find((m) => Math.abs(m.distanz - p.distanz) < 0.001);
+            if (std) {
+              document.getElementById(std.id).value = p.zeit.toFixed(p.stellen);
+            } else {
+              fuegeEigeneMarkeHinzu(String(p.distanz), p.zeit.toFixed(p.stellen));
+            }
+          }
+          document.getElementById("wind").value =
+            eintrag.daten.wind !== null ? eintrag.daten.wind.toFixed(1) : "";
+          document.getElementById("reaktion").value =
+            eintrag.daten.reaktion !== null ? eintrag.daten.reaktion.toFixed(3) : "";
+          splitForm.requestSubmit();
+        } else {
+          setzeTab("flying", false);
+          flyingForm.reset();
+          document.getElementById("fly-anlauf").value =
+            eintrag.daten.anlauf !== null ? String(eintrag.daten.anlauf) : "";
+          document.getElementById("fly-distanz").value = String(eintrag.daten.distanz);
+          document.getElementById("fly-zeit").value = eintrag.daten.zeit.toFixed(eintrag.daten.stellen);
+          document.getElementById("fly-wind").value =
+            eintrag.daten.wind !== null ? eintrag.daten.wind.toFixed(1) : "";
+          flyingForm.requestSubmit();
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function holeBesteSplitsZeit(distanz) {
+        let best = null;
+        for (const e of verlauf) {
+          if (e.typ !== "splits") continue;
+          const punkt = e.daten.messpunkte.find((p) => Math.abs(p.distanz - distanz) < 0.001);
+          if (!punkt) continue;
+          if (!best || punkt.zeit < best.zeit) {
+            best = {
+              zeit: punkt.zeit,
+              stellen: punkt.stellen || 2,
+              wind: e.daten.wind ?? null,
+            };
+          }
+        }
+        return best;
+      }
+
+      function holeBesteFlyingZeit(distanz) {
+        let best = null;
+        for (const e of verlauf) {
+          if (e.typ !== "flying") continue;
+          if (Math.abs(e.daten.distanz - distanz) >= 0.001) continue;
+          if (!best || e.daten.zeit < best.zeit) {
+            best = {
+              zeit: e.daten.zeit,
+              stellen: e.daten.stellen || 2,
+              wind: e.daten.wind ?? null,
+            };
+          }
+        }
+        return best;
+      }
+
+      function checkIstPb(eintrag) {
+        if (eintrag.typ === "splits") {
+          const best = holeBesteSplitsZeit(eintrag.daten.letzteDistanz);
+          return best !== null && eintrag.daten.endZeit <= best.zeit + 0.0005;
+        }
+        const best = holeBesteFlyingZeit(eintrag.daten.distanz);
+        return best !== null && eintrag.daten.zeit <= best.zeit + 0.0005;
+      }
+
+      function ladeVerlauf() {
+        try {
+          const roh = localStorage.getItem(STORAGE_KEY);
+          if (!roh) return [];
+          const parsed = JSON.parse(roh);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter((e) => {
+            if (!e || typeof e.id !== "string" || !e.daten) return false;
+            if (e.typ === "splits") {
+              return (
+                Array.isArray(e.daten.messpunkte) &&
+                e.daten.messpunkte.length > 0 &&
+                e.daten.messpunkte.every(
+                  (p) => Number.isFinite(p.distanz) && p.distanz > 0 && Number.isFinite(p.zeit) && p.zeit > 0
+                ) &&
+                Number.isFinite(e.daten.letzteDistanz) &&
+                Number.isFinite(e.daten.endZeit) &&
+                Number.isFinite(e.daten.maxMs)
+              );
+            }
+            if (e.typ === "flying") {
+              return (
+                Number.isFinite(e.daten.distanz) &&
+                e.daten.distanz > 0 &&
+                Number.isFinite(e.daten.zeit) &&
+                e.daten.zeit > 0 &&
+                Number.isFinite(e.daten.ms)
+              );
+            }
+            return false;
+          });
+        } catch {
+          return [];
+        }
+      }
+
+      function speichereVerlauf() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(verlauf));
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function leseOptionaleZahl(input, name) {
+        const roh = input.value.trim();
+        if (input.validity.badInput) {
+          return { fehler: `Ungültige Eingabe bei ${name}.` };
+        }
+        if (roh === "") {
+          return { wert: null, stellen: 2 };
+        }
+        const wert = parseFloat(roh);
+        if (!Number.isFinite(wert)) {
+          return { fehler: `Bitte gib bei ${name} eine gültige Zahl ein.` };
+        }
+        const teile = roh.replace(",", ".").split(".");
+        const stellen = teile.length === 2 && teile[1].length >= 3 ? 3 : 2;
+        return { wert, stellen };
+      }
+
+      function formatDistanz(d) {
+        return Number.isInteger(d) ? String(d) : String(d);
+      }
+
+      function formatWind(w) {
+        return w === 0 ? "0.0" : `${w > 0 ? "+" : ""}${w.toFixed(1)}`;
+      }
+
+      function formatDatum(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "";
+        return d.toLocaleString("de-DE", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+
+      function zeigeFehler(text) {
+        const p = document.createElement("p");
+        p.className = "fehler";
+        p.textContent = text;
+        ergebnisBox.appendChild(p);
+      }
+    </script>
+  </body>
+</html>
